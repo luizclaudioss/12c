@@ -60,6 +60,7 @@ struct CalculatorView: View {
             let m = LayoutMetrics(scale: s)
             calculatorBody(metrics: m, windowSize: geo.size)
         }
+        .ignoresSafeArea(.all, edges: .top)
         .frame(minWidth: 600, idealWidth: baseWidth, maxWidth: .infinity, minHeight: 400, idealHeight: baseHeight, maxHeight: .infinity)
         .background(Color(hex: 0x161616))
         .onAppear {
@@ -121,6 +122,8 @@ struct CalculatorView: View {
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
+
+            WindowDragView()
 
             HStack(spacing: round(28 * s)) {
                 // Black LCD bezel on the left ~56%
@@ -490,6 +493,20 @@ private struct HPKeyButton: View {
             startPoint: .top,
             endPoint: .bottom
         )
+    }
+}
+
+private struct WindowDragView: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        DragNSView()
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class DragNSView: NSView {
+        override func mouseDown(with event: NSEvent) {
+            window?.performDrag(with: event)
+        }
     }
 }
 
