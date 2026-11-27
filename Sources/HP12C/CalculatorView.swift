@@ -164,9 +164,9 @@ struct CalculatorView: View {
                             )
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .center)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .padding(.horizontal, round(26 * s))
+            .padding(.horizontal, round(25 * s))
         }
     }
 
