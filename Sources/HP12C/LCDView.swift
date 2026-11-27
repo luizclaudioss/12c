@@ -19,7 +19,16 @@ struct LCDView: View {
     }
 
     var body: some View {
-        VStack(spacing: 4 * scale) {
+        let vSpacing = max(2, round(4 * scale))
+        let canvasH = round(68 * scale)
+        let annH = round(14 * scale)
+        let hPad = round(14 * scale)
+        let vPad = round(6 * scale)
+        let leftSpacer = round(22 * scale)
+        let rightSpacer = round(14 * scale)
+        let radius = round(4 * scale)
+
+        VStack(spacing: vSpacing) {
             Group {
                 if isOn && blinking {
                     TimelineView(.periodic(from: .now, by: 0.4)) { context in
@@ -30,11 +39,11 @@ struct LCDView: View {
                     lcdCanvas(showDigits: isOn)
                 }
             }
-            .frame(height: 68 * scale)
+            .frame(height: canvasH)
 
             // Annunciator row
             HStack(spacing: 0) {
-                Spacer().frame(width: 22 * scale)
+                Spacer().frame(width: leftSpacer)
                 annunciatorLabel("f", active: isOn && annunciators.f)
                 Spacer()
                 annunciatorLabel("g", active: isOn && annunciators.g)
@@ -46,20 +55,20 @@ struct LCDView: View {
                 annunciatorLabel("C", active: isOn && annunciators.compound)
                 Spacer()
                 annunciatorLabel("PRGM", active: isOn && annunciators.prgm)
-                Spacer().frame(width: 14 * scale)
+                Spacer().frame(width: rightSpacer)
             }
-            .frame(height: 14 * scale)
+            .frame(height: annH)
         }
-        .padding(.horizontal, 14 * scale)
-        .padding(.vertical, 6 * scale)
+        .padding(.horizontal, hPad)
+        .padding(.vertical, vPad)
         .background(
-            RoundedRectangle(cornerRadius: 4 * scale)
+            RoundedRectangle(cornerRadius: radius)
                 .fill(lcdBg)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 4 * scale)
-                        .stroke(Color.black.opacity(0.45), lineWidth: 1.5 * scale)
+                    RoundedRectangle(cornerRadius: radius)
+                        .stroke(Color.black.opacity(0.45), lineWidth: max(1, round(1.5 * scale)))
                 )
-                .shadow(color: .black.opacity(0.35), radius: 2 * scale, x: 0, y: 1 * scale)
+                .shadow(color: .black.opacity(0.35), radius: max(1, round(2 * scale)), x: 0, y: max(1, round(1 * scale)))
         )
     }
 
@@ -69,8 +78,8 @@ struct LCDView: View {
                 let parsed = showDigits ? parseCells(displayText) : (signMinus: false, cells: Array(repeating: CellData(), count: 10))
 
                 let totalSlots: CGFloat = 10.65 // 0.65 sign cell + 10 digit cells
-                let slotWidth = size.width / totalSlots
-                let signWidth = slotWidth * 0.65
+                let slotWidth = floor(size.width / totalSlots)
+                let signWidth = round(slotWidth * 0.65)
                 let digitHeight = size.height
 
                 // Sign cell (minus bar only)
@@ -98,7 +107,7 @@ struct LCDView: View {
 
     private func annunciatorLabel(_ text: String, active: Bool) -> some View {
         Text(text)
-            .font(.system(size: 11.5 * scale, weight: .bold, design: .monospaced))
+            .font(.system(size: round(11.5 * scale), weight: .semibold, design: .monospaced))
             .foregroundColor(segOn)
             .opacity(active ? 1.0 : 0.0)
     }
@@ -110,7 +119,6 @@ struct LCDView: View {
         var signMinus = false
         var chars = Array(text)
 
-        // Numeric strings use the dedicated sign cell for a leading '-'.
         if chars.first == "-" {
             signMinus = true
             chars.removeFirst()
@@ -143,8 +151,6 @@ struct LCDView: View {
         return (signMinus, Array(cells.prefix(10)))
     }
 
-    // Segments: bit0=a (top), bit1=b (top-right), bit2=c (bottom-right),
-    // bit3=d (bottom), bit4=e (bottom-left), bit5=f (top-left), bit6=g (middle)
     private func segmentMask(for ch: Character) -> UInt8 {
         switch ch {
         case "0": return 0b0111111
@@ -175,13 +181,18 @@ struct LCDView: View {
     private func drawSignCell(context: inout GraphicsContext, rect: CGRect, lit: Bool, showGhost: Bool) {
         let w = rect.width
         let h = rect.height
-        let t = max(2.2, w * 0.19)
-        let padX = w * 0.14
+        let t = max(2.0, round(w * 0.18))
+        let padX = round(w * 0.14)
         let skew: CGFloat = h * 0.08
-        let yMid = h * 0.48
-        let skewMid = skew * 0.5
+        let yMid = round(h * 0.48)
+        let skewMid = round(skew * 0.5)
 
-        let p = hexHorizontal(x1: rect.minX + padX + skewMid, x2: rect.maxX - padX + skewMid, y: yMid, t: t)
+        let p = hexHorizontal(
+            x1: round(rect.minX + padX + skewMid),
+            x2: round(rect.maxX - padX + skewMid),
+            y: yMid,
+            t: t
+        )
         if lit {
             context.fill(p, with: .color(segOn))
         } else if showGhost {
@@ -192,33 +203,33 @@ struct LCDView: View {
     private func drawDigitCell(context: inout GraphicsContext, rect: CGRect, cell: CellData, showGhost: Bool) {
         let w = rect.width
         let h = rect.height
-        let t = max(2.6, w * 0.145)
-        let leftPad = w * 0.12
-        let rightPad = w * 0.25 // reserve space for dot/comma
-        let topPad = h * 0.08
-        let botPad = h * 0.14
+        let t = max(2.0, round(w * 0.135))
+        let leftPad = round(w * 0.12)
+        let rightPad = round(w * 0.25)
+        let topPad = round(h * 0.08)
+        let botPad = round(h * 0.14)
 
-        let boxW = w - leftPad - rightPad
-        let boxH = h - topPad - botPad
+        let boxW = round(w - leftPad - rightPad)
+        let boxH = round(h - topPad - botPad)
         let skew = boxH * 0.10
 
-        let xL = rect.minX + leftPad
-        let xR = xL + boxW
-        let yT = rect.minY + topPad
-        let yB = yT + boxH
-        let yM = (yT + yB) * 0.5
+        let xL = round(rect.minX + leftPad)
+        let xR = round(xL + boxW)
+        let yT = round(rect.minY + topPad)
+        let yB = round(yT + boxH)
+        let yM = round((yT + yB) * 0.5)
 
         func sx(_ x: CGFloat, atY y: CGFloat) -> CGFloat {
             let ratio = (yB - y) / max(1, boxH)
             return x + skew * ratio
         }
 
-        let gap = t * 0.24
+        let gap = round(t * 0.24)
 
         // Horizontal segments: a (top), g (mid), d (bottom)
-        let segA = hexHorizontal(x1: sx(xL, atY: yT) + gap, x2: sx(xR, atY: yT) - gap, y: yT, t: t)
-        let segG = hexHorizontal(x1: sx(xL, atY: yM) + gap, x2: sx(xR, atY: yM) - gap, y: yM, t: t)
-        let segD = hexHorizontal(x1: sx(xL, atY: yB) + gap, x2: sx(xR, atY: yB) - gap, y: yB, t: t)
+        let segA = hexHorizontal(x1: round(sx(xL, atY: yT) + gap), x2: round(sx(xR, atY: yT) - gap), y: yT, t: t)
+        let segG = hexHorizontal(x1: round(sx(xL, atY: yM) + gap), x2: round(sx(xR, atY: yM) - gap), y: yM, t: t)
+        let segD = hexHorizontal(x1: round(sx(xL, atY: yB) + gap), x2: round(sx(xR, atY: yB) - gap), y: yB, t: t)
 
         // Vertical segments: f (top-left), b (top-right), e (bot-left), c (bot-right)
         let segF = slantedVertical(xTop: sx(xL, atY: yT + gap), yTop: yT + gap, xBot: sx(xL, atY: yM - gap), yBot: yM - gap, t: t)
@@ -237,8 +248,8 @@ struct LCDView: View {
         }
 
         // Decimal point & comma tail
-        let dotR = t * 0.62
-        let dotCenter = CGPoint(x: xR + rightPad * 0.48, y: yB - dotR * 0.35)
+        let dotR = max(1.5, round(t * 0.62))
+        let dotCenter = CGPoint(x: round(xR + rightPad * 0.48), y: round(yB - dotR * 0.35))
         let dotPath = Path(ellipseIn: CGRect(x: dotCenter.x - dotR, y: dotCenter.y - dotR, width: dotR * 2, height: dotR * 2))
 
         var tailPath = Path()
