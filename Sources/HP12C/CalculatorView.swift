@@ -149,8 +149,8 @@ struct CalculatorView: View {
                 }
                 .frame(width: m.lcdBezelW, height: m.lcdBezelH)
 
-                // HP 12C Logo on the right (15% smaller than LCD height)
-                let logoSize = round(m.lcdBezelH * 0.85)
+                // HP 12C Logo on the right (reduced another 10% -> 0.765 of LCD height)
+                let logoSize = round(m.lcdBezelH * 0.765)
                 Group {
                     if let logo = Self.badgeLogo {
                         Image(nsImage: logo)
