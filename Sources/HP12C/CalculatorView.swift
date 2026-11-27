@@ -14,7 +14,7 @@ struct CalculatorView: View {
     private let goldColor = Color(hex: 0xFFAA1D)
     private let blueColor = Color(hex: 0x38D4FF)
 
-    private let baseWidth: CGFloat = 920
+    private let baseWidth: CGFloat = 900
     private let baseHeight: CGFloat = 600
     private let cellWidth: CGFloat = 76
     private let colSpacing: CGFloat = 10
@@ -28,7 +28,7 @@ struct CalculatorView: View {
             calculatorBody(scale: s)
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .center)
         }
-        .frame(minWidth: 520, idealWidth: baseWidth, maxWidth: .infinity, minHeight: 339, idealHeight: baseHeight, maxHeight: .infinity)
+        .frame(minWidth: 600, idealWidth: baseWidth, maxWidth: .infinity, minHeight: 400, idealHeight: baseHeight, maxHeight: .infinity)
         .background(Color(hex: 0x161616))
         .onAppear {
             viewModel.installKeyboardMonitor()
@@ -49,7 +49,7 @@ struct CalculatorView: View {
             goldPinLine(scale: s)
 
             keypadArea(scale: s)
-                .padding(.horizontal, 23 * s)
+                .padding(.horizontal, 13 * s)
                 .padding(.top, 12 * s)
                 .padding(.bottom, 18 * s)
                 .background(
@@ -134,7 +134,7 @@ struct CalculatorView: View {
                 )
                 .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding(.horizontal, 32 * s)
+            .padding(.horizontal, 26 * s)
         }
     }
 

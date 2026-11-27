@@ -36,17 +36,19 @@ struct HP12CApp: App {
                     appDelegate.viewModel = viewModel
                     DispatchQueue.main.async {
                         if let window = NSApp.windows.first {
-                            window.contentAspectRatio = NSSize(width: 920, height: 600)
+                            window.contentMinSize = NSSize(width: 600, height: 400)
+                            window.contentAspectRatio = NSSize(width: 900, height: 600)
                             let cur = window.contentLayoutRect.size
-                            let targetH = round(cur.width * (600.0 / 920.0))
-                            if abs(cur.height - targetH) > 1 {
-                                window.setContentSize(NSSize(width: cur.width, height: targetH))
+                            let targetW = max(600.0, cur.width)
+                            let targetH = round(targetW * (2.0 / 3.0))
+                            if abs(cur.width - targetW) > 1 || abs(cur.height - targetH) > 1 {
+                                window.setContentSize(NSSize(width: targetW, height: targetH))
                             }
                         }
                     }
                 }
         }
-        .defaultSize(width: 920, height: 600)
+        .defaultSize(width: 900, height: 600)
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .pasteboard) {
