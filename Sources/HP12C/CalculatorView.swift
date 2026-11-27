@@ -149,14 +149,15 @@ struct CalculatorView: View {
                 }
                 .frame(width: m.lcdBezelW, height: m.lcdBezelH)
 
-                // HP 12C Logo on the right
+                // HP 12C Logo on the right (15% smaller than LCD height)
+                let logoSize = round(m.lcdBezelH * 0.85)
                 Group {
                     if let logo = Self.badgeLogo {
                         Image(nsImage: logo)
                             .resizable()
                             .interpolation(.high)
                             .aspectRatio(1, contentMode: .fit)
-                            .frame(width: m.lcdBezelH, height: m.lcdBezelH)
+                            .frame(width: logoSize, height: logoSize)
                             .clipShape(RoundedRectangle(cornerRadius: round(6 * s)))
                             .overlay(
                                 RoundedRectangle(cornerRadius: round(6 * s))
