@@ -43,6 +43,17 @@ struct CalculatorView: View {
     private let baseWidth: CGFloat = 900
     private let baseHeight: CGFloat = 600
 
+    private static let badgeLogo: NSImage? = {
+        if let url = Bundle.main.url(forResource: "hp12c_logo", withExtension: "png"),
+           let img = NSImage(contentsOf: url) {
+            return img
+        }
+        let devURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .appendingPathComponent("Resources/hp12c_logo.png")
+        return NSImage(contentsOf: devURL)
+    }()
+
     var body: some View {
         GeometryReader { geo in
             let s = max(0.3, min(geo.size.width / baseWidth, geo.size.height / baseHeight))
@@ -138,26 +149,21 @@ struct CalculatorView: View {
                 }
                 .frame(width: m.lcdBezelW, height: m.lcdBezelH)
 
-                // 12C Badge on the right
-                VStack(alignment: .leading, spacing: round(2 * s)) {
-                    Text("12C")
-                        .font(.system(size: round(32 * s), weight: .heavy, design: .default))
-                        .foregroundColor(Color(hex: 0x232323))
-                    Text("FINANCIAL")
-                        .font(.system(size: round(13 * s), weight: .bold))
-                        .tracking(1.6 * s)
-                        .foregroundColor(Color(hex: 0x2B2B2B))
-                    Text("CALCULATOR")
-                        .font(.system(size: round(10.5 * s), weight: .semibold))
-                        .tracking(1.4 * s)
-                        .foregroundColor(Color(hex: 0x3D3D3D))
+                // HP 12C Logo on the right
+                Group {
+                    if let logo = Self.badgeLogo {
+                        Image(nsImage: logo)
+                            .resizable()
+                            .interpolation(.high)
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(width: m.lcdBezelH, height: m.lcdBezelH)
+                            .clipShape(RoundedRectangle(cornerRadius: round(6 * s)))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: round(6 * s))
+                                    .stroke(Color.black.opacity(0.65), lineWidth: 1)
+                            )
+                    }
                 }
-                .padding(.horizontal, round(14 * s))
-                .padding(.vertical, round(8 * s))
-                .background(
-                    RoundedRectangle(cornerRadius: round(4 * s))
-                        .stroke(Color(hex: 0x4A473E).opacity(0.45), lineWidth: 1)
-                )
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .padding(.horizontal, round(26 * s))

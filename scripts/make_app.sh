@@ -14,8 +14,11 @@ mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 cp "$ROOT_DIR/.build/release/HP12C" "$APP_DIR/Contents/MacOS/HP12C"
 chmod +x "$APP_DIR/Contents/MacOS/HP12C"
 
+LOGO_SRC="$ROOT_DIR/Sources/HP12C/Resources/hp12c_logo.png"
+cp "$LOGO_SRC" "$APP_DIR/Contents/Resources/hp12c_logo.png"
+
 echo "Gerando ícone AppIcon.icns..."
-swift "$ROOT_DIR/scripts/generate_icon.swift" "$ROOT_DIR/build/AppIcon.icns"
+swift "$ROOT_DIR/scripts/generate_icon.swift" "$ROOT_DIR/build/AppIcon.icns" "$LOGO_SRC"
 cp "$ROOT_DIR/build/AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
 
 cat > "$APP_DIR/Contents/Info.plist" <<'EOF'
