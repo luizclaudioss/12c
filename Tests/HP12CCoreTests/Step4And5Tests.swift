@@ -162,10 +162,28 @@ struct Step4And5Tests {
 
         calc.toggleRateConversion()
         #expect(calc.isRateConversionEnabled)
-        #expect(calc.state.program.count == 20)
-        #expect(calc.state.availableRegisters == 18)
+        #expect(calc.state.program.count == 32)
+        #expect(calc.state.availableRegisters == 16)
 
-        // Monthly (1%) -> Annual over 12 months
+        // Custom target period (k/n): 13.65% over 252 business days -> 22 business days
+        calc.pressSequence("13.65 i 252 n 22 R/S")
+        calc.runUntilStopped()
+        #expect(approxEqual(calc.x, 1.1233155))
+        #expect(calc.displayText == "1,12")
+        #expect(calc.state.pc == 0)
+        #expect(approxEqual(calc.state.finN, 252))
+        #expect(approxEqual(calc.state.finI, 13.65))
+
+        // Consecutive k conversions without re-entering i or n
+        calc.pressSequence("42 R/S")
+        calc.runUntilStopped()
+        #expect(approxEqual(calc.x, 2.1554576))
+
+        calc.pressSequence("1 R/S")
+        calc.runUntilStopped()
+        #expect(approxEqual(calc.x, 0.0507880))
+
+        // Monthly (1%) -> Annual over 12 months (X == n)
         calc.pressSequence("1 i 12 n R/S")
         calc.runUntilStopped()
         #expect(approxEqual(calc.x, 12.682503))
@@ -182,6 +200,11 @@ struct Step4And5Tests {
         calc.runUntilStopped()
         #expect(approxEqual(calc.x, 1.0, tol: 1e-5))
         #expect(calc.state.pc == 0)
+
+        // Daily/30-day rate (1%) -> 360-day rate
+        calc.pressSequence("1 i 30 n 360 R/S")
+        calc.runUntilStopped()
+        #expect(approxEqual(calc.x, 12.682503))
 
         calc.toggleRateConversion()
         #expect(!calc.isRateConversionEnabled)

@@ -18,7 +18,17 @@ public final class HP12C {
     private var offModifier: OffModifier?
 
     public init(state: HP12CState = HP12CState()) {
-        self.state = state
+        var initialState = state
+        if initialState.program == Self.legacyRateConversionProgram20 {
+            initialState.program = Self.rateConversionProgram
+            initialState.pc = 0
+            let avail = initialState.availableRegisters
+            for idx in avail..<20 {
+                initialState.storage[idx] = 0
+                initialState.nj[idx] = 1
+            }
+        }
+        self.state = initialState
     }
 
     public var isOn: Bool { state.isOn }
@@ -63,7 +73,7 @@ public final class HP12C {
         state.european.toggle()
     }
 
-    public static let rateConversionProgram: [Instruction] = [
+    private static let legacyRateConversionProgram20: [Instruction] = [
         Instruction(op: .xEq0, keycodes: [43, 35]),
         Instruction(op: .gto(4), keycodes: [43, 33, 4]),
         Instruction(op: .gto(7), keycodes: [43, 33, 7]),
@@ -76,6 +86,41 @@ public final class HP12C {
         Instruction(op: .digit(1), keycodes: [1]),
         Instruction(op: .add, keycodes: [40]),
         Instruction(op: .recallFin(.n), keycodes: [45, 11]),
+        Instruction(op: .yx, keycodes: [21]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .sub, keycodes: [30]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .digit(0), keycodes: [0]),
+        Instruction(op: .digit(0), keycodes: [0]),
+        Instruction(op: .mul, keycodes: [20]),
+        Instruction(op: .gto(0), keycodes: [43, 33, 0])
+    ]
+
+    public static let rateConversionProgram: [Instruction] = [
+        Instruction(op: .xEq0, keycodes: [43, 35]),
+        Instruction(op: .gto(13), keycodes: [43, 33, 13]),
+        Instruction(op: .recallFin(.n), keycodes: [45, 11]),
+        Instruction(op: .div, keycodes: [10]),
+        Instruction(op: .enter, keycodes: [36]),
+        Instruction(op: .enter, keycodes: [36]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .sub, keycodes: [30]),
+        Instruction(op: .xEq0, keycodes: [43, 35]),
+        Instruction(op: .gto(16), keycodes: [43, 33, 16]),
+        Instruction(op: .rdown, keycodes: [33]),
+        Instruction(op: .gto(17), keycodes: [43, 33, 17]),
+        Instruction(op: .recallFin(.n), keycodes: [45, 11]),
+        Instruction(op: .recip, keycodes: [22]),
+        Instruction(op: .gto(17), keycodes: [43, 33, 17]),
+        Instruction(op: .recallFin(.n), keycodes: [45, 11]),
+        Instruction(op: .recallFin(.i), keycodes: [45, 12]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .digit(0), keycodes: [0]),
+        Instruction(op: .digit(0), keycodes: [0]),
+        Instruction(op: .div, keycodes: [10]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .add, keycodes: [40]),
+        Instruction(op: .swap, keycodes: [34]),
         Instruction(op: .yx, keycodes: [21]),
         Instruction(op: .digit(1), keycodes: [1]),
         Instruction(op: .sub, keycodes: [30]),
