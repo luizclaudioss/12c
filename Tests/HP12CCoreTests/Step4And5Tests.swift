@@ -155,4 +155,37 @@ struct Step4And5Tests {
         #expect(restored.state.program.count == 3)
         #expect(approxEqual(restored.state.storage[13], 42))
     }
+
+    @Test func rateConversionProgramToggleAndExecution() {
+        let calc = HP12C()
+        #expect(!calc.isRateConversionEnabled)
+
+        calc.toggleRateConversion()
+        #expect(calc.isRateConversionEnabled)
+        #expect(calc.state.program.count == 20)
+        #expect(calc.state.availableRegisters == 18)
+
+        // Monthly (1%) -> Annual over 12 months
+        calc.pressSequence("1 i 12 n R/S")
+        calc.runUntilStopped()
+        #expect(approxEqual(calc.x, 12.682503))
+        #expect(calc.state.pc == 0)
+
+        // Annual (12.682503%) -> Monthly over 12 months using 0 R/S
+        calc.pressSequence("12.682503 i 12 n 0 R/S")
+        calc.runUntilStopped()
+        #expect(approxEqual(calc.x, 1.0, tol: 1e-5))
+        #expect(calc.state.pc == 0)
+
+        // Annual (12.682503%) -> Monthly over 12 months using CLx R/S
+        calc.pressSequence("12.682503 i 12 n CLx R/S")
+        calc.runUntilStopped()
+        #expect(approxEqual(calc.x, 1.0, tol: 1e-5))
+        #expect(calc.state.pc == 0)
+
+        calc.toggleRateConversion()
+        #expect(!calc.isRateConversionEnabled)
+        #expect(calc.state.program.isEmpty)
+        #expect(calc.state.availableRegisters == 20)
+    }
 }

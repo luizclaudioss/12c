@@ -27,7 +27,8 @@ struct ShortcutsSheet: View {
         ("o", "ON (ligar / desligar)"),
         ("%", "% (porcentagem)"),
         ("^", "yˣ (potência)"),
-        ("⌘C / ⌘V", "Copiar X / Colar número em X")
+        ("⌘C / ⌘V", "Copiar X / Colar número em X"),
+        ("⇧⌘T", "Ligar / desligar conversão de taxa (R/S)")
     ]
 
     var body: some View {

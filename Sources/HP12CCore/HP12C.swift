@@ -63,6 +63,58 @@ public final class HP12C {
         state.european.toggle()
     }
 
+    public static let rateConversionProgram: [Instruction] = [
+        Instruction(op: .xEq0, keycodes: [43, 35]),
+        Instruction(op: .gto(4), keycodes: [43, 33, 4]),
+        Instruction(op: .gto(7), keycodes: [43, 33, 7]),
+        Instruction(op: .recallFin(.n), keycodes: [45, 11]),
+        Instruction(op: .recip, keycodes: [22]),
+        Instruction(op: .finN, keycodes: [11]),
+        Instruction(op: .recallFin(.i), keycodes: [45, 12]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .pct, keycodes: [25]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .add, keycodes: [40]),
+        Instruction(op: .recallFin(.n), keycodes: [45, 11]),
+        Instruction(op: .yx, keycodes: [21]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .sub, keycodes: [30]),
+        Instruction(op: .digit(1), keycodes: [1]),
+        Instruction(op: .digit(0), keycodes: [0]),
+        Instruction(op: .digit(0), keycodes: [0]),
+        Instruction(op: .mul, keycodes: [20]),
+        Instruction(op: .gto(0), keycodes: [43, 33, 0])
+    ]
+
+    public var isRateConversionEnabled: Bool {
+        state.program == Self.rateConversionProgram
+    }
+
+    public func setRateConversionEnabled(_ enabled: Bool) {
+        stopRunning()
+        state.prgmMode = false
+        parser.reset()
+        entry.reset()
+        message = nil
+        dateDisplay = nil
+        blinking = false
+        state.pc = 0
+        if enabled {
+            state.program = Self.rateConversionProgram
+            let avail = state.availableRegisters
+            for idx in avail..<20 {
+                state.storage[idx] = 0
+                state.nj[idx] = 1
+            }
+        } else {
+            state.program = []
+        }
+    }
+
+    public func toggleRateConversion() {
+        setRateConversionEnabled(!isRateConversionEnabled)
+    }
+
     public func resetContinuousMemory() {
         state = HP12CState()
         parser.reset()

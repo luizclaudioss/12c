@@ -11,6 +11,7 @@ final class CalculatorViewModel: ObservableObject {
     @Published private(set) var annunciators: Annunciators
     @Published private(set) var blinking: Bool
     @Published private(set) var isOn: Bool
+    @Published private(set) var isRateConversionEnabled: Bool
     @Published var pressedKey: Key?
     @Published var mousePressedKey: Key?
     @Published var showingShortcuts: Bool = false
@@ -45,6 +46,7 @@ final class CalculatorViewModel: ObservableObject {
         self.annunciators = engine.annunciators
         self.blinking = engine.blinking
         self.isOn = engine.isOn
+        self.isRateConversionEnabled = engine.isRateConversionEnabled
     }
 
     func installKeyboardMonitor() {
@@ -222,6 +224,16 @@ final class CalculatorViewModel: ObservableObject {
         saveState()
     }
 
+    func toggleRateConversion() {
+        runTask?.cancel()
+        runTask = nil
+        infoTimerTask?.cancel()
+        infoTimerTask = nil
+        engine.toggleRateConversion()
+        syncUI()
+        saveState()
+    }
+
     func resetContinuousMemory() {
         runTask?.cancel()
         runTask = nil
@@ -302,6 +314,7 @@ final class CalculatorViewModel: ObservableObject {
         annunciators = engine.annunciators
         blinking = engine.blinking
         isOn = engine.isOn
+        isRateConversionEnabled = engine.isRateConversionEnabled
     }
 
     func saveState() {

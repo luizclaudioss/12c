@@ -177,6 +177,14 @@ struct HP12CApp: App {
             }
 
             CommandMenu("Calculadora") {
+                Toggle("Conversão de taxa (R/S)", isOn: Binding(
+                    get: { viewModel.isRateConversionEnabled },
+                    set: { _ in viewModel.toggleRateConversion() }
+                ))
+                .keyboardShortcut("t", modifiers: [.command, .shift])
+
+                Divider()
+
                 Button("Alternar separador decimal (ON + .)") {
                     viewModel.toggleSeparator()
                 }
